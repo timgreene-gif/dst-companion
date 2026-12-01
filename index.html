@@ -3,17 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Don't Starve Together Companion - Recipes & Progression Guide</title>
+    <title>Don't Starve Together Companion</title>
+    <meta name="description" content="Offline Don't Starve Together companion: crock pot simulator, day tracker, bosses, characters, crafting, and checklists.">
+    <meta name="theme-color" content="#14120e">
     <style>
         :root {
-            --bg-primary: #1a1a1a;
-            --bg-secondary: #2a2a2a;
-            --bg-tertiary: #3a3a3a;
-            --text-primary: #e8e8e8;
-            --text-secondary: #a0a0a0;
-            --accent-primary: #d4a44a;
+            --bg-primary: #14120e;
+            --bg-secondary: #1e1b16;
+            --bg-tertiary: #2c2822;
+            --text-primary: #f4ecdc;
+            --text-secondary: #b7ab96;
+            --accent-primary: #e2b15a;
             --accent-secondary: #8b4513;
-            --accent-gradient: linear-gradient(135deg, #d4a44a, #8b4513);
+            --accent-gradient: linear-gradient(135deg, #e2b15a, #a8682a);
+            --line: rgba(226, 177, 90, 0.22);
+            --shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
             --health-color: #e74c3c;
             --hunger-color: #f39c12;
             --sanity-color: #9b59b6;
@@ -29,11 +33,13 @@
 
         /* Light Theme */
         body.light-theme {
-            --bg-primary: #f5f5f5;
-            --bg-secondary: #ffffff;
-            --bg-tertiary: #e8e8e8;
-            --text-primary: #1a1a1a;
-            --text-secondary: #666666;
+            --bg-primary: #f6f1e7;
+            --bg-secondary: #fffdf8;
+            --bg-tertiary: #efe6d6;
+            --text-primary: #221c14;
+            --text-secondary: #6d6254;
+            --line: rgba(70, 48, 20, 0.14);
+            --shadow: 0 12px 32px rgba(70, 48, 20, 0.08);
         }
 
         body.light-theme .header {
@@ -66,11 +72,26 @@
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: var(--bg-primary);
+            font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+            background:
+                radial-gradient(900px 420px at 0% -10%, rgba(226, 177, 90, 0.14), transparent 55%),
+                radial-gradient(700px 380px at 100% 0%, rgba(139, 69, 19, 0.18), transparent 50%),
+                var(--bg-primary);
             color: var(--text-primary);
             min-height: 100vh;
-            line-height: 1.6;
+            line-height: 1.55;
+        }
+
+        button, input, select { font: inherit; }
+
+        :focus-visible {
+            outline: 2px solid var(--accent-primary);
+            outline-offset: 2px;
+        }
+
+        h1, h2, h3, .section-title, .welcome-title, .logo-text h1 {
+            font-family: Palatino, "Palatino Linotype", "Iowan Old Style", Georgia, serif;
+            letter-spacing: 0.01em;
         }
 
         /* Header */
@@ -2246,58 +2267,567 @@
         .checklist-section-title:first-child {
             margin-top: 0;
         }
+
+        /* ===== Camp shell ===== */
+        .skip-link {
+            position: absolute;
+            left: 1rem;
+            top: -3rem;
+            background: var(--accent-primary);
+            color: #1a1a1a;
+            padding: 0.45rem 0.75rem;
+            border-radius: 6px;
+            z-index: 2000;
+            font-weight: 700;
+        }
+
+        .skip-link:focus { top: 0.6rem; }
+
+        .app {
+            display: grid;
+            grid-template-columns: 248px minmax(0, 1fr);
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            padding: 1rem 0.75rem 0.85rem;
+            background: rgba(20, 18, 14, 0.72);
+            border-right: 1px solid var(--line);
+            backdrop-filter: blur(10px);
+        }
+
+        body.light-theme .sidebar { background: rgba(255, 253, 248, 0.9); }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            padding: 0.2rem 0.45rem 0.4rem;
+        }
+
+        .brand-mark {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            background: var(--accent-gradient);
+            font-size: 1.25rem;
+            flex-shrink: 0;
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.2);
+        }
+
+        .brand h1 {
+            font-size: 1.02rem;
+            line-height: 1.15;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .brand p {
+            margin: 0.15rem 0 0;
+            color: var(--text-secondary);
+            font-size: 0.72rem;
+            font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+        }
+
+        .palette-launch {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            width: 100%;
+            padding: 0.55rem 0.7rem;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .palette-launch kbd, .palette-hint kbd {
+            font-family: inherit;
+            font-size: 0.68rem;
+            border: 1px solid var(--line);
+            border-bottom-width: 2px;
+            border-radius: 5px;
+            padding: 0.05rem 0.35rem;
+            color: var(--text-secondary);
+            background: var(--bg-primary);
+        }
+
+        .side-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            overflow: auto;
+            padding-right: 2px;
+            flex: 1;
+        }
+
+        .side-nav .nav-tab {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border-radius: 9px;
+            padding: 0.52rem 0.65rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+        }
+
+        .side-nav .nav-tab:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+
+        .side-nav .nav-tab.active {
+            background: rgba(226, 177, 90, 0.14);
+            color: var(--accent-primary);
+            box-shadow: inset 3px 0 0 var(--accent-primary);
+        }
+
+        body.light-theme .side-nav .nav-tab.active { color: #7a4b12; }
+
+        .nav-ico { width: 1.3rem; text-align: center; }
+
+        .side-foot {
+            display: flex;
+            gap: 0.45rem;
+            align-items: stretch;
+        }
+
+        .day-chip {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            text-align: left;
+            padding: 0.5rem 0.65rem;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .day-chip strong { display: block; font-size: 0.86rem; }
+        .day-chip small { color: var(--text-secondary); font-size: 0.72rem; }
+        .day-chip .chip-ico { font-size: 1.25rem; }
+
+        .theme-toggle {
+            width: 42px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: var(--bg-secondary);
+            cursor: pointer;
+            font-size: 1.05rem;
+        }
+
+        .workspace { min-width: 0; }
+
+        .topbar {
+            display: none;
+            position: sticky;
+            top: 0;
+            z-index: 80;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.7rem 0.9rem;
+            background: rgba(20, 18, 14, 0.92);
+            border-bottom: 1px solid var(--line);
+            backdrop-filter: blur(10px);
+        }
+
+        body.light-theme .topbar { background: rgba(246, 241, 231, 0.94); }
+
+        .topbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-family: Palatino, Georgia, serif;
+            font-weight: 700;
+            flex: 1;
+        }
+
+        .topbar .palette-launch { width: auto; padding: 0.4rem 0.7rem; }
+        .topbar .theme-toggle { width: 40px; height: 36px; }
+
+        .dock { display: none; }
+
+        .main-content { padding: 1.6rem 1.8rem 3rem; }
+
+        .section-title { border-bottom-color: var(--line); }
+
+        .recipe-card, .boss-card, .character-card, .season-card,
+        .checklist-card, .timeline-item, .synergy-card, .crafting-card,
+        .welcome-section, .tracker-input-panel, .tracker-info-panel {
+            border-color: var(--line);
+        }
+
+        .desk { display: flex; flex-direction: column; gap: 1rem; }
+
+        .desk-hero, .desk-grid, .desk-tools {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .desk-hero { grid-template-columns: 1.5fr 0.9fr; }
+        .desk-grid { grid-template-columns: 1fr 1fr; }
+        .desk-tools { grid-template-columns: repeat(4, 1fr); }
+
+        .panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 1.1rem 1.15rem;
+        }
+
+        .hero-kicker {
+            color: var(--accent-primary);
+            font-size: 0.75rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .hero-day {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 0.35rem;
+        }
+
+        .hero-day h2 {
+            font-size: clamp(2.2rem, 4vw, 3.3rem);
+            line-height: 0.95;
+            margin: 0;
+        }
+
+        .hero-day h2 span {
+            display: block;
+            font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-top: 0.45rem;
+        }
+
+        .stepper { display: flex; gap: 0.35rem; }
+        .stepper button, .text-btn, .cook-chip, .fav-btn, .cook-btn {
+            border: 1px solid var(--line);
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .stepper button { width: 36px; height: 36px; font-size: 1.1rem; }
+        .stepper button:hover, .text-btn:hover, .cook-chip:hover, .cook-btn:hover { background: var(--accent-primary); color: #1a1a1a; }
+
+        .season-meter { margin-top: 1rem; }
+        .season-meter .track {
+            height: 8px;
+            background: var(--bg-primary);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+        .season-meter .fill { height: 100%; width: var(--w); border-radius: 99px; }
+        .fill.autumn { background: var(--season-autumn); }
+        .fill.winter { background: var(--season-winter); }
+        .fill.spring { background: var(--season-spring); }
+        .fill.summer { background: var(--season-summer); }
+        .meter-label { margin-top: 0.4rem; color: var(--text-secondary); font-size: 0.82rem; }
+
+        .panel h3 {
+            margin: 0 0 0.7rem;
+            font-size: 1.05rem;
+            color: var(--accent-primary);
+        }
+
+        .mini-list { display: flex; flex-direction: column; gap: 0.45rem; }
+        .mini-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.6rem;
+            align-items: center;
+            padding: 0.45rem 0.55rem;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            font-size: 0.86rem;
+        }
+        .mini-row button.linkish {
+            border: 0;
+            background: transparent;
+            color: var(--accent-primary);
+            cursor: pointer;
+            font-weight: 700;
+            padding: 0;
+        }
+
+        .kit-bar { height: 8px; background: var(--bg-primary); border-radius: 99px; overflow: hidden; margin: 0.55rem 0; }
+        .kit-bar span { display: block; height: 100%; background: var(--accent-gradient); width: var(--w); }
+
+        .tool-card {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+            text-align: left;
+            padding: 0.9rem;
+            border-radius: 14px;
+            border: 1px solid var(--line);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+        .tool-card:hover { border-color: var(--accent-primary); transform: translateY(-2px); }
+        .tool-card strong { font-size: 0.95rem; }
+        .tool-card span { color: var(--text-secondary); font-size: 0.78rem; }
+
+        .cook-row { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+        .cook-chip { padding: 0.4rem 0.7rem; font-size: 0.84rem; }
+
+        .tips-grid { display: grid; grid-template-columns: 1fr 1fr; }
+
+        .count-pill {
+            display: inline-block;
+            margin-left: 0.4rem;
+            font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            border: 1px solid var(--line);
+            border-radius: 99px;
+            padding: 0.05rem 0.5rem;
+            vertical-align: middle;
+        }
+
+        .stat-bars { display: flex; flex-direction: column; gap: 0.28rem; margin-bottom: 0.65rem; }
+        .stat-track {
+            display: grid;
+            grid-template-columns: 3.4rem 1fr auto;
+            gap: 0.4rem;
+            align-items: center;
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+        }
+        .stat-track b { color: var(--text-primary); font-weight: 650; min-width: 2.6rem; text-align: right; }
+        .stat-track i { display: block; height: 6px; background: var(--bg-primary); border-radius: 99px; overflow: hidden; }
+        .stat-track i span { display: block; height: 100%; width: var(--w); border-radius: 99px; }
+        .stat-track.health i span { background: var(--health-color); }
+        .stat-track.hunger i span { background: var(--hunger-color); }
+        .stat-track.sanity i span { background: var(--sanity-color); }
+
+        .recipe-card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+        .fav-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 999px;
+            font-size: 1rem;
+            line-height: 1;
+        }
+        .fav-btn.on { background: var(--accent-primary); color: #1a1a1a; border-color: var(--accent-primary); }
+
+        .card-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 0.65rem; }
+        .text-btn { padding: 0.28rem 0.55rem; font-size: 0.75rem; }
+        .meta-line { color: var(--text-secondary); font-size: 0.75rem; }
+
+        .empty-state {
+            padding: 1.5rem;
+            border: 1px dashed var(--line);
+            border-radius: 12px;
+            color: var(--text-secondary);
+            background: var(--bg-secondary);
+        }
+
+        .cook-btn { padding: 0.55rem 0.8rem; font-weight: 700; }
+
+        .palette[hidden] { display: none !important; }
+        .palette {
+            position: fixed;
+            inset: 0;
+            z-index: 1200;
+            background: rgba(8, 7, 5, 0.72);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 12vh 1rem 1rem;
+        }
+        .palette-panel {
+            width: min(680px, 100%);
+            background: var(--bg-secondary);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        .palette-input {
+            width: 100%;
+            border: 0;
+            border-bottom: 1px solid var(--line);
+            background: transparent;
+            color: var(--text-primary);
+            padding: 1rem 1.1rem;
+            font-size: 1.05rem;
+        }
+        .palette-input:focus { outline: none; }
+        .palette-list { max-height: min(52vh, 420px); overflow: auto; }
+        .palette-item {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 5.2rem 1fr;
+            gap: 0.1rem 0.75rem;
+            text-align: left;
+            background: transparent;
+            border: 0;
+            color: var(--text-primary);
+            padding: 0.7rem 1rem;
+            cursor: pointer;
+        }
+        .palette-item small { color: var(--text-secondary); grid-column: 2; }
+        .palette-item .kind {
+            grid-row: span 2;
+            align-self: center;
+            color: var(--accent-primary);
+            font-size: 0.68rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+        .palette-item.active, .palette-item:hover { background: var(--bg-tertiary); }
+        .palette-hint {
+            display: flex;
+            gap: 0.7rem;
+            padding: 0.55rem 1rem;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            border-top: 1px solid var(--line);
+        }
+        .palette-empty { padding: 1.2rem 1rem; color: var(--text-secondary); }
+
+        @media (max-width: 980px) {
+            .desk-hero, .desk-grid, .tips-grid { grid-template-columns: 1fr; }
+            .desk-tools { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 860px) {
+            .app { grid-template-columns: 1fr; }
+            .sidebar { display: none; }
+            .topbar { display: flex; }
+            .dock {
+                display: flex;
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                z-index: 90;
+                gap: 0.2rem;
+                overflow-x: auto;
+                padding: 0.35rem 0.4rem calc(0.4rem + env(safe-area-inset-bottom));
+                background: rgba(20, 18, 14, 0.96);
+                border-top: 1px solid var(--line);
+            }
+            body.light-theme .dock { background: rgba(255, 253, 248, 0.97); }
+            .dock .nav-tab {
+                flex: 0 0 auto;
+                min-width: 72px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 0.1rem;
+                background: transparent;
+                padding: 0.35rem 0.4rem;
+                font-size: 0.68rem;
+                border-radius: 10px;
+            }
+            .dock .nav-tab.active { color: #1a1a1a; }
+            .main-content { padding: 1rem 0.9rem 5.6rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
     </style>
 </head>
 <body>
-    <header class="header">
-        <div class="logo">
-            <div class="logo-icon">🔥</div>
-            <div class="logo-text">
-                <h1>Don't Starve Together Companion</h1>
-                <span>Recipes • Progression • Survival Guide</span>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">🔥</div>
+                <div>
+                    <h1>The Constant</h1>
+                    <p>DST survival desk</p>
+                </div>
             </div>
-            <div class="header-controls">
-                <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+            <button class="palette-launch" type="button" onclick="openPalette()">
+                <span>Search the guide</span>
+                <kbd>Ctrl K</kbd>
+            </button>
+            <nav class="side-nav" aria-label="Sections">
+                <button class="nav-tab active" data-tab="welcome" type="button"><span class="nav-ico">🏕️</span>Camp</button>
+                <button class="nav-tab" data-tab="crockpot" type="button"><span class="nav-ico">🍲</span>Crock Pot</button>
+                <button class="nav-tab" data-tab="progression" type="button"><span class="nav-ico">🗺️</span>Progression</button>
+                <button class="nav-tab" data-tab="bosses" type="button"><span class="nav-ico">👁️</span>Bosses</button>
+                <button class="nav-tab" data-tab="characters" type="button"><span class="nav-ico">🧍</span>Characters</button>
+                <button class="nav-tab" data-tab="crafting" type="button"><span class="nav-ico">🔨</span>Crafting</button>
+                <button class="nav-tab" data-tab="daytracker" type="button"><span class="nav-ico">📅</span>Day Tracker</button>
+                <button class="nav-tab" data-tab="checklists" type="button"><span class="nav-ico">✅</span>Checklists</button>
+                <button class="nav-tab" data-tab="gardening" type="button"><span class="nav-ico">🌱</span>Gardening</button>
+            </nav>
+            <div class="side-foot">
+                <button class="day-chip" type="button" onclick="switchTab('daytracker')">
+                    <span class="chip-ico" id="side-season-icon">🍂</span>
+                    <span>
+                        <strong id="side-day">Day 1</strong>
+                        <small id="side-season">Autumn</small>
+                    </span>
+                </button>
+                <button class="theme-toggle" type="button" onclick="toggleTheme()" title="Toggle theme" aria-label="Toggle theme">
                     <span class="theme-icon">🌙</span>
                 </button>
             </div>
-        </div>
-        <nav class="nav-tabs">
-            <button class="nav-tab active" data-tab="welcome">Welcome</button>
-            <button class="nav-tab" data-tab="crockpot">Crock Pot</button>
-            <button class="nav-tab" data-tab="progression">Progression</button>
-            <button class="nav-tab" data-tab="bosses">Bosses</button>
-            <button class="nav-tab" data-tab="characters">Characters</button>
-            <button class="nav-tab" data-tab="crafting">Crafting</button>
-            
-            <button class="nav-tab" data-tab="daytracker">Day Tracker</button>
-            <button class="nav-tab" data-tab="checklists">Checklists</button>
-            <button class="nav-tab" data-tab="gardening">Gardening</button>
-        </nav>
-    </header>
+        </aside>
+        <div class="workspace">
+            <header class="topbar">
+                <div class="topbar-brand"><span aria-hidden="true">🔥</span> The Constant</div>
+                <button class="palette-launch" type="button" onclick="openPalette()" aria-label="Search the guide">Search</button>
+                <button class="theme-toggle" type="button" onclick="toggleTheme()" title="Toggle theme" aria-label="Toggle theme">
+                    <span class="theme-icon">🌙</span>
+                </button>
+            </header>
 
     
 
-    <main class="main-content">
+    <main class="main-content" id="main">
         <!-- Welcome Section -->
         <section id="welcome" class="section active">
-            <div class="welcome-container">
-                <div class="welcome-header">
-                    <h2 class="welcome-title">Welcome to the Constant</h2>
-                    <p class="welcome-subtitle">Your survival companion for Don't Starve Together</p>
+            <div class="desk">
+                <div class="desk-hero">
+                    <div class="panel" id="desk-hero"></div>
+                    <div class="panel" id="desk-kit"></div>
                 </div>
-
-                <div class="welcome-section">
-                    <h3 class="welcome-section-title">First Time Here?</h3>
-                    <p class="welcome-text">New to DST? Here's how to get started:</p>
-                    <ol class="welcome-steps">
-                        <li>Head to <strong>Progression</strong> to see what to do each game phase</li>
-                        <li>Use <strong>Day Tracker</strong> to track your current day and get seasonal warnings</li>
-                        <li>Check <strong>Checklists</strong> before winter hits - you'll need a thermal stone!</li>
-                        <li>Learn a few <strong>Crock Pot Recipes</strong> - Meatballs will save your life</li>
-                    </ol>
+                <div class="desk-grid">
+                    <div class="panel" id="desk-threats"></div>
+                    <div class="panel" id="desk-tasks"></div>
                 </div>
-
+                <div class="panel">
+                    <h3>Cook in one click</h3>
+                    <p class="welcome-text">Drops a working example into the crock pot so you can see why it matches.</p>
+                    <div class="cook-row" id="desk-cook"></div>
+                </div>
+                <div class="panel" id="desk-favs"></div>
+                <div class="desk-tools" id="desk-tools"></div>
+            </div>
+            <div class="welcome-container" style="margin-top: 1.25rem;">
                 <div class="welcome-section">
                     <h3 class="welcome-section-title">Top Survival Tips</h3>
                     <div class="tips-grid">
@@ -2391,13 +2921,14 @@
 
             <!-- Recipe browser below -->
             <div class="recipe-browser-section">
-                <h3 class="sim-section-title" style="margin-top: 2rem;">All Recipes</h3>
+                <h3 class="sim-section-title" style="margin-top: 2rem;">All Recipes <span id="recipe-count" class="count-pill"></span></h3>
                 <div class="filter-bar">
                     <div class="filter-group">
                         <button class="filter-btn recipe-filter active" data-tier="all">All</button>
                         <button class="filter-btn recipe-filter" data-tier="essential">Essential</button>
                         <button class="filter-btn recipe-filter" data-tier="great">Great</button>
                         <button class="filter-btn recipe-filter" data-tier="good">Good</button>
+                        <button class="filter-btn" id="fav-only-btn" type="button">Saved</button>
                         <select class="char-food-filter" id="char-food-filter" onchange="filterByCharacter(this.value)">
                             <option value="">All Characters</option>
                             <option value="wilson">Wilson</option>
@@ -2416,6 +2947,8 @@
                             <option value="wurt">Wurt</option>
                             <option value="walter">Walter</option>
                             <option value="wanda">Wanda</option>
+                            <option value="maxwell">Maxwell</option>
+                            <option value="wortox">Wortox</option>
                         </select>
                     </div>
                     <div class="filter-group">
@@ -2468,6 +3001,9 @@
                     <button class="filter-btn boss-filter" data-type="cave">Cave</button>
                     <button class="filter-btn boss-filter" data-type="summon">Summonable</button>
                 </div>
+                <div class="search-wrapper">
+                    <input type="text" class="search-box" id="boss-search" placeholder="Search bosses or loot...">
+                </div>
             </div>
             <div class="boss-grid" id="boss-grid"></div>
         </section>
@@ -2481,6 +3017,7 @@
                     <button class="filter-btn char-filter" data-tier="S">S-Tier</button>
                     <button class="filter-btn char-filter" data-tier="A">A-Tier</button>
                     <button class="filter-btn char-filter" data-tier="B">B-Tier</button>
+                    <button class="filter-btn char-filter" data-tier="C">C-Tier</button>
                 </div>
                 <div class="search-wrapper">
                     <input type="text" class="search-box" id="char-search" placeholder="Search characters...">
@@ -2844,10 +3381,31 @@
             </div>
         </section>
     </main>
+            <nav class="dock" aria-label="Sections">
+                <button class="nav-tab active" data-tab="welcome" type="button"><span class="nav-ico">🏕️</span>Camp</button>
+                <button class="nav-tab" data-tab="crockpot" type="button"><span class="nav-ico">🍲</span>Pot</button>
+                <button class="nav-tab" data-tab="progression" type="button"><span class="nav-ico">🗺️</span>Path</button>
+                <button class="nav-tab" data-tab="bosses" type="button"><span class="nav-ico">👁️</span>Bosses</button>
+                <button class="nav-tab" data-tab="characters" type="button"><span class="nav-ico">🧍</span>Cast</button>
+                <button class="nav-tab" data-tab="crafting" type="button"><span class="nav-ico">🔨</span>Craft</button>
+                <button class="nav-tab" data-tab="daytracker" type="button"><span class="nav-ico">📅</span>Day</button>
+                <button class="nav-tab" data-tab="checklists" type="button"><span class="nav-ico">✅</span>Lists</button>
+                <button class="nav-tab" data-tab="gardening" type="button"><span class="nav-ico">🌱</span>Garden</button>
+            </nav>
+        </div>
+    </div>
+
+    <div class="palette" id="palette" hidden>
+        <div class="palette-panel" role="dialog" aria-modal="true" aria-label="Search the companion">
+            <input class="palette-input" id="palette-input" type="search" placeholder="Search recipes, bosses, characters, plants…" autocomplete="off">
+            <div class="palette-list" id="palette-list" role="listbox"></div>
+            <div class="palette-hint"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div>
+        </div>
+    </div>
 
     <!-- Modal -->
     <div class="modal-overlay" id="modal-overlay">
-        <div class="modal" id="modal">
+        <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
             <div class="modal-header">
                 <h3 class="modal-title" id="modal-title"></h3>
                 <button class="modal-close" id="modal-close">&times;</button>
@@ -3522,14 +4080,28 @@
         // APPLICATION LOGIC
         // =====================================
 
-        // Navigation
-        document.querySelectorAll('.nav-tab').forEach(tab => {
-            tab.addEventListener('click', () => {
-                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-                tab.classList.add('active');
-                document.getElementById(tab.dataset.tab).classList.add('active');
+        const TABS = ['welcome', 'crockpot', 'progression', 'bosses', 'characters', 'crafting', 'daytracker', 'checklists', 'gardening'];
+
+        function switchTab(tabId, opts) {
+            opts = opts || {};
+            if (!TABS.includes(tabId)) tabId = 'welcome';
+            document.querySelectorAll('.nav-tab').forEach(t => {
+                const on = t.dataset.tab === tabId;
+                t.classList.toggle('active', on);
+                t.setAttribute('aria-current', on ? 'page' : 'false');
             });
+            document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === tabId));
+            if (!opts.fromHash) {
+                const next = '#' + tabId;
+                if (location.hash !== next) history.replaceState(null, '', next);
+            }
+            try { localStorage.setItem('dst-tab', tabId); } catch (e) {}
+            if (!opts.keepScroll) window.scrollTo(0, 0);
+            if (typeof closePalette === 'function') closePalette();
+        }
+
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', () => switchTab(tab.dataset.tab));
         });
 
         // Character favorite foods - which characters prefer which dishes
@@ -3572,10 +4144,43 @@
             'winona': { name: 'Winona', icon: '🔧' },
             'wurt': { name: 'Wurt', icon: '🐸' },
             'walter': { name: 'Walter', icon: '🏕️' },
-            'wanda': { name: 'Wanda', icon: '⏰' }
+            'wanda': { name: 'Wanda', icon: '⏰' },
+            'maxwell': { name: 'Maxwell', icon: '🎩' },
+            'wortox': { name: 'Wortox', icon: '😈' }
         };
 
         let currentCharFilter = '';
+        let favoritesOnly = false;
+        let favoriteRecipes = [];
+        try { favoriteRecipes = JSON.parse(localStorage.getItem('dst-favorites')) || []; } catch (e) { favoriteRecipes = []; }
+        if (!Array.isArray(favoriteRecipes)) favoriteRecipes = [];
+
+        function isFavorite(name) { return favoriteRecipes.includes(name); }
+
+        function saveFavorites() {
+            localStorage.setItem('dst-favorites', JSON.stringify(favoriteRecipes));
+        }
+
+        function toggleFavorite(name) {
+            if (isFavorite(name)) favoriteRecipes = favoriteRecipes.filter(n => n !== name);
+            else favoriteRecipes.push(name);
+            saveFavorites();
+            const activeTier = document.querySelector('.recipe-filter.active')?.dataset.tier || 'all';
+            const sortBtn = document.querySelector('.stat-filter.active');
+            renderRecipes(activeTier, document.getElementById('recipe-search')?.value || '', sortBtn ? sortBtn.dataset.stat : null);
+            if (typeof renderDesk === 'function') renderDesk();
+        }
+
+        function escAttr(value) {
+            return String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+        }
+
+        function statBar(kind, label, value, max) {
+            const safe = Math.max(0, Number(value) || 0);
+            const width = Math.min(100, (safe / max) * 100);
+            const shown = (value > 0 ? '+' : '') + value;
+            return '<div class="stat-track ' + kind + '"><span>' + label + '</span><i><span style="--w:' + width + '%"></span></i><b>' + shown + '</b></div>';
+        }
 
         function filterByCharacter(charId) {
             currentCharFilter = charId;
@@ -3585,38 +4190,59 @@
         // Render Recipes
         function renderRecipes(tierFilter = 'all', search = '', sortBy = null) {
             const grid = document.getElementById('recipe-grid');
+            const maxHealth = Math.max(1, ...RECIPES.map(r => Math.max(0, r.health)));
+            const maxHunger = Math.max(1, ...RECIPES.map(r => r.hunger));
+            const maxSanity = Math.max(1, ...RECIPES.map(r => Math.max(0, r.sanity)));
             let filtered = RECIPES.filter(recipe => {
                 const tierMatch = tierFilter === 'all' || recipe.tier === tierFilter;
                 const searchMatch = search === '' || 
                     recipe.name.toLowerCase().includes(search.toLowerCase()) ||
                     recipe.ingredients.toLowerCase().includes(search.toLowerCase());
                 const charMatch = !currentCharFilter || (CHAR_FAVORITE_FOODS[recipe.name] && CHAR_FAVORITE_FOODS[recipe.name].includes(currentCharFilter));
-                return tierMatch && searchMatch && charMatch;
+                const favMatch = !favoritesOnly || isFavorite(recipe.name);
+                return tierMatch && searchMatch && charMatch && favMatch;
             });
 
             if (sortBy) {
                 filtered.sort((a, b) => b[sortBy] - a[sortBy]);
             }
 
+            const count = document.getElementById('recipe-count');
+            if (count) count.textContent = filtered.length + ' / ' + RECIPES.length;
+
+            if (!filtered.length) {
+                grid.innerHTML = '<div class="empty-state">Nothing matches. Clear a filter, or press Ctrl+K to search the whole guide.</div>';
+                return;
+            }
+
             grid.innerHTML = filtered.map(recipe => {
                 const charFavs = CHAR_FAVORITE_FOODS[recipe.name] || [];
                 const charIcons = charFavs.map(c => CHAR_INFO[c] ? CHAR_INFO[c].icon : '').join(' ');
-                return `<div class="recipe-card" onclick="showRecipeModal('${recipe.name}')">
-                    <div class="recipe-card-icon">${recipe.icon || '🍽️'}</div>
+                const perDay = recipe.spoilTime ? (recipe.hunger / recipe.spoilTime).toFixed(1) : '0';
+                const saved = isFavorite(recipe.name);
+                return `<article class="recipe-card" data-recipe="${escAttr(recipe.name)}">
+                    <div class="recipe-card-top">
+                        <span class="recipe-card-icon">${recipe.icon || '🍽️'}</span>
+                        <button class="fav-btn${saved ? ' on' : ''}" type="button" data-fav="${escAttr(recipe.name)}" aria-label="${saved ? 'Remove from saved' : 'Save recipe'}" aria-pressed="${saved}">${saved ? '★' : '☆'}</button>
+                    </div>
                     <div class="recipe-header">
                         <span class="recipe-name">${recipe.name}</span>
                         <span class="recipe-tier tier-${recipe.tier}">${recipe.tier.charAt(0).toUpperCase() + recipe.tier.slice(1)}</span>
                     </div>
-                    <div class="recipe-stats">
-                        <span class="stat stat-health">❤️ ${recipe.health >= 0 ? '+' : ''}${recipe.health}</span>
-                        <span class="stat stat-hunger">🍖 +${recipe.hunger}</span>
-                        <span class="stat stat-sanity">🧠 +${recipe.sanity}</span>
-                        <span class="stat">📦 ${recipe.spoilTime}d</span>
+                    <div class="stat-bars">
+                        ${statBar('health', 'Health', recipe.health, maxHealth)}
+                        ${statBar('hunger', 'Hunger', recipe.hunger, maxHunger)}
+                        ${statBar('sanity', 'Sanity', recipe.sanity, maxSanity)}
                     </div>
+                    <div class="meta-line">Spoils in ${recipe.spoilTime} days · ${perDay} hunger per day</div>
                     ${charFavs.length > 0 ? `<div class="recipe-char-favs"><span class="char-fav-label">Loved by:</span> ${charIcons}</div>` : ''}
                     <div class="recipe-ingredients"><strong>Recipe:</strong> ${recipe.ingredients}</div>
                     <div class="recipe-notes">${recipe.notes}</div>
-                </div>`;
+                    <div class="card-actions">
+                        <button class="text-btn" type="button" data-open="${escAttr(recipe.name)}">Details</button>
+                        ${hasLoadout(recipe.name) ? `<button class="text-btn" type="button" data-cook="${escAttr(recipe.name)}">Cook example</button>` : ''}
+                    </div>
+                </article>`;
             }).join('');
         }
 
@@ -3653,6 +4279,7 @@
                     <h4>Priority</h4>
                     <p>Recipe Priority: ${recipe.priority} (higher = more likely to be chosen over other valid recipes)</p>
                 </div>
+                ${hasLoadout(recipe.name) ? `<button class="cook-btn" type="button" data-cook="${escAttr(recipe.name)}">Cook an example in the pot</button>` : ''}
             `;
             document.getElementById('modal-overlay').classList.add('active');
         }
@@ -3746,12 +4373,24 @@
         }
 
         // Render Bosses
+        let bossQuery = '';
+
         function renderBosses(typeFilter = 'all') {
             const grid = document.getElementById('boss-grid');
-            const filtered = BOSSES.filter(boss => typeFilter === 'all' || boss.type === typeFilter);
+            const q = bossQuery.trim().toLowerCase();
+            const filtered = BOSSES.filter(boss => {
+                const typeMatch = typeFilter === 'all' || boss.type === typeFilter;
+                const blob = (boss.name + ' ' + (boss.season || '') + ' ' + boss.loot.join(' ') + ' ' + boss.strategy).toLowerCase();
+                return typeMatch && (!q || blob.includes(q));
+            });
+
+            if (!filtered.length) {
+                grid.innerHTML = '<div class="empty-state">No bosses match that search.</div>';
+                return;
+            }
 
             grid.innerHTML = filtered.map(boss => `
-                <div class="boss-card">
+                <div class="boss-card" data-boss="${escAttr(boss.name)}">
                     <div class="boss-header">
                         <span class="boss-name">${boss.name}</span>
                         <span class="boss-type">${boss.type} ${boss.season ? `(${boss.season})` : ''}</span>
@@ -3862,14 +4501,14 @@
             const grid = document.getElementById('crafting-grid');
             const filtered = CRAFTING.filter(item => typeFilter === 'all' || item.type === typeFilter);
 
-            grid.innerHTML = filtered.map(item => `
-                <div class="crafting-card">
+            grid.innerHTML = filtered.length ? filtered.map(item => `
+                <div class="crafting-card" data-craft="${escAttr(item.name)}">
                     <div class="crafting-name">${item.name}</div>
                     <div class="crafting-recipe"><strong>Recipe:</strong> ${item.recipe}</div>
                     <div class="crafting-station"><strong>Station:</strong> ${item.station}</div>
                     <div class="crafting-desc">${item.desc}</div>
                 </div>
-            `).join('');
+            `).join('') : '<div class="empty-state">Nothing in this crafting category.</div>';
         }
 
         // Event Listeners
@@ -3894,7 +4533,31 @@
 
         document.getElementById('recipe-search').addEventListener('input', (e) => {
             const activeTier = document.querySelector('.recipe-filter.active')?.dataset.tier || 'all';
-            renderRecipes(activeTier, e.target.value);
+            const sortBtn = document.querySelector('.stat-filter.active');
+            renderRecipes(activeTier, e.target.value, sortBtn ? sortBtn.dataset.stat : null);
+        });
+
+        document.getElementById('fav-only-btn').addEventListener('click', () => {
+            favoritesOnly = !favoritesOnly;
+            document.getElementById('fav-only-btn').classList.toggle('active', favoritesOnly);
+            const activeTier = document.querySelector('.recipe-filter.active')?.dataset.tier || 'all';
+            const sortBtn = document.querySelector('.stat-filter.active');
+            renderRecipes(activeTier, document.getElementById('recipe-search').value, sortBtn ? sortBtn.dataset.stat : null);
+        });
+
+        document.getElementById('recipe-grid').addEventListener('click', (e) => {
+            const fav = e.target.closest('[data-fav]');
+            if (fav) { toggleFavorite(fav.dataset.fav); return; }
+            const cook = e.target.closest('[data-cook]');
+            if (cook) { cookLoadout(cook.dataset.cook); return; }
+            const open = e.target.closest('[data-open]') || e.target.closest('[data-recipe]');
+            if (open) showRecipeModal((open.dataset.open || open.dataset.recipe));
+        });
+
+        document.getElementById('boss-search').addEventListener('input', (e) => {
+            bossQuery = e.target.value;
+            const active = document.querySelector('.boss-filter.active');
+            renderBosses(active ? active.dataset.type : 'all');
         });
 
         document.querySelectorAll('.boss-filter').forEach(btn => {
@@ -4262,7 +4925,7 @@
             {
                 name: 'Kabobs',
                 icon: '🍢',
-                test: (v) => v.meat >= 0.5 && !v.monster && v.twig && !v.inedible,
+                test: (v) => v.meat >= 0.5 && !v.monster && v.twig && !v.otherInedible,
                 priority: 5,
                 health: 3,
                 hunger: 37.5,
@@ -4321,6 +4984,7 @@
                 monster: 0,
                 inedible: false,
                 twig: false,
+                otherInedible: false,
                 ice: false,
                 iceCount: 0,
                 honey: false,
@@ -4346,6 +5010,7 @@
                 values.dairy += ing.dairy || 0;
                 if (ing.monster) values.monster++;
                 if (ing.inedible) values.inedible = true;
+                if (ing.inedible && !ing.twig) values.otherInedible = true;
                 if (ing.twig) values.twig = true;
                 if (ing.ice) { values.ice = true; values.iceCount++; values.fillers++; }
                 if (ing.honey) values.honey = true;
@@ -5029,8 +5694,8 @@
             });
             const season = getSeasonForDay(day);
             if (season.daysRemaining <= 10) {
-                const nextSeasonIdx = (SEASON_DATA.findIndex(s => s.name === season.name) + 1) % 4;
-                const nextSeason = SEASON_DATA[nextSeasonIdx];
+                const seasons = getSeasonData();
+                const nextSeason = seasons[(seasons.findIndex(s => s.name === season.name) + 1) % seasons.length];
                 events.push({ name: nextSeason.name + ' begins', daysUntil: season.daysRemaining + 1, warning: 'Prepare for ' + nextSeason.name + '!', type: 'info' });
             }
             return events.sort((a, b) => a.daysUntil - b.daysUntil);
@@ -5221,6 +5886,8 @@
 
             const upcomingEvents = events.filter(e => e.daysUntil > 0).slice(0, 5);
             document.getElementById('upcoming-events').innerHTML = upcomingEvents.length ? '<div class="tracker-tasks-title">Upcoming Events</div>' + upcomingEvents.map(e => '<div class="event-item"><span class="event-name">' + e.name + '</span><span class="event-days ' + (e.daysUntil <= 3 ? 'soon' : e.daysUntil <= 7 ? 'upcoming' : 'later') + '">' + e.daysUntil + ' day' + (e.daysUntil !== 1 ? 's' : '') + '</span></div>').join('') : '';
+
+            if (typeof renderDesk === 'function') renderDesk();
         }
 
         function adjustDay(amount) {
@@ -5241,8 +5908,6 @@
         // Init season length controls
         initSeasonControls();
         updateTimelineLabels();
-        
-        updateDayTracker();
 
 
         // =====================================
@@ -5546,13 +6211,7 @@
         }
 
         function jumpToChecklist(checklistId) {
-            // Switch to checklists tab
-            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-            document.querySelector('.nav-tab[data-tab="checklists"]').classList.add('active');
-            document.getElementById('checklists').classList.add('active');
-
-            // Reset filter to show all
+            switchTab('checklists', { keepScroll: true });
             filterChecklists('all');
 
             // Scroll to the checklist and highlight it
@@ -6019,7 +6678,9 @@
             document.body.classList.toggle('light-theme');
             const isLight = document.body.classList.contains('light-theme');
             localStorage.setItem('dst-theme', isLight ? 'light' : 'dark');
-            document.querySelector('.theme-icon').textContent = isLight ? '☀️' : '🌙';
+            document.querySelectorAll('.theme-icon').forEach(icon => {
+                icon.textContent = isLight ? '☀️' : '🌙';
+            });
         }
 
         // Load saved theme
@@ -6027,17 +6688,313 @@
             const savedTheme = localStorage.getItem('dst-theme');
             if (savedTheme === 'light') {
                 document.body.classList.add('light-theme');
-                document.querySelector('.theme-icon').textContent = '☀️';
+                document.querySelectorAll('.theme-icon').forEach(icon => { icon.textContent = '☀️'; });
             }
         })();
 
         // Escape to close modals
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
+                const palette = document.getElementById('palette');
+                if (palette && !palette.hidden) { closePalette(); return; }
                 closeModal();
-                closeResetAllModal();
+                if (typeof closeResetAllModal === 'function') closeResetAllModal();
+            }
+            const typing = e.target.matches && e.target.matches('input, textarea, select');
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                openPalette();
+            } else if (!typing && e.key === '/' && (document.getElementById('palette').hidden)) {
+                e.preventDefault();
+                openPalette();
             }
         });
+
+        function hasLoadout(name) {
+            return Object.prototype.hasOwnProperty.call(getLoadouts(), name);
+        }
+
+        function getLoadouts() {
+            return {
+                'Meatballs': ['Monster Meat', 'Ice', 'Ice', 'Berries'],
+                'Meaty Stew': ['Meat', 'Meat', 'Meat', 'Ice'],
+                'Pierogi': ['Egg', 'Morsel', 'Carrot', 'Berries'],
+                'Bacon and Eggs': ['Meat', 'Morsel', 'Egg', 'Egg'],
+                'Honey Ham': ['Meat', 'Meat', 'Honey', 'Ice'],
+                'Dragonpie': ['Dragon Fruit', 'Twigs', 'Twigs', 'Twigs'],
+                'Fish Sticks': ['Fish', 'Twigs', 'Berries', 'Ice'],
+                'Surf \'n\' Turf': ['Meat', 'Meat', 'Fish', 'Eel'],
+                'Trail Mix': ['Roasted Birchnut', 'Berries', 'Berries', 'Berries'],
+                'Bunny Stew': ['Morsel', 'Ice', 'Ice', 'Ice'],
+                'Taffy': ['Honey', 'Honey', 'Honey', 'Twigs'],
+                'Ice Cream': ['Butter', 'Ice', 'Honey', 'Honey'],
+                'Wobster Dinner': ['Wobster', 'Butter', 'Berries', 'Berries'],
+                'Butter Muffin': ['Butterfly Wings', 'Red Mushroom', 'Twigs', 'Twigs'],
+                'Froggle Bunwich': ['Frog Legs', 'Carrot', 'Berries', 'Red Mushroom'],
+                'Honey Nuggets': ['Honey', 'Morsel', 'Berries', 'Berries'],
+                'Kabobs': ['Morsel', 'Twigs', 'Berries', 'Berries'],
+                'Ratatouille': ['Carrot', 'Corn', 'Pumpkin', 'Eggplant'],
+                'Tall Scotch Eggs': ['Tallbird Egg', 'Carrot', 'Twigs', 'Twigs'],
+                'Waffles': ['Butter', 'Berries', 'Egg', 'Twigs'],
+                'Mandrake Soup': ['Mandrake', 'Twigs', 'Twigs', 'Twigs']
+            };
+        }
+
+        function findIngredient(name) {
+            for (const cat of Object.values(INGREDIENTS)) {
+                const hit = cat.items.find(item => item.name === name);
+                if (hit) return hit;
+            }
+            return null;
+        }
+
+        function cookLoadout(recipeName) {
+            const names = getLoadouts()[recipeName];
+            if (!names) return;
+            crockpotSlots = [null, null, null, null];
+            names.forEach(name => {
+                const ing = findIngredient(name);
+                const slot = crockpotSlots.findIndex(s => s === null);
+                if (ing && slot !== -1) crockpotSlots[slot] = ing;
+            });
+            updatePotDisplay();
+            updateResults();
+            closeModal();
+            switchTab('crockpot');
+            const sim = document.querySelector('.crockpot-sim-section');
+            if (sim) sim.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function relevantKit(day) {
+            const season = getSeasonForDay(day);
+            const year = getYear(day);
+            if (season.name === 'Winter') return { id: 'deerclops', label: 'Deerclops kit' };
+            if (season.name === 'Spring' && season.dayInSeason <= 8) return { id: 'moosegoose', label: 'Moose/Goose kit' };
+            if (season.name === 'Spring' || season.name === 'Summer') return { id: 'summer-prep', label: 'Summer preparation' };
+            if (season.name === 'Autumn' && year >= 2) return { id: 'bearger', label: 'Bearger kit' };
+            return { id: 'first-winter', label: 'First winter kit' };
+        }
+
+        function renderDesk() {
+            const hero = document.getElementById('desk-hero');
+            if (!hero || !document.getElementById('current-day')) return;
+            const day = parseInt(document.getElementById('current-day').value, 10) || 1;
+            const season = getSeasonForDay(day);
+            const year = getYear(day);
+            const seasons = getSeasonData();
+            const next = seasons[(seasons.findIndex(s => s.name === season.name) + 1) % seasons.length];
+            const pct = Math.round((season.dayInSeason / season.length) * 100);
+
+            hero.innerHTML = '<div class="hero-kicker">Year ' + year + ' · ' + season.name + '</div>' +
+                '<div class="hero-day"><h2>Day ' + day + '<span>' + season.icon + ' Day ' + season.dayInSeason + ' of ' + season.length + '</span></h2>' +
+                '<div class="stepper"><button type="button" onclick="adjustDay(-1)" aria-label="Previous day">−</button>' +
+                '<button type="button" onclick="adjustDay(1)" aria-label="Next day">+</button></div></div>' +
+                '<div class="season-meter"><div class="track"><div class="fill ' + season.color + '" style="--w:' + pct + '%"></div></div>' +
+                '<div class="meter-label">' + season.daysRemaining + ' day' + (season.daysRemaining === 1 ? '' : 's') + ' until ' + next.name + '</div></div>';
+
+            const sideIcon = document.getElementById('side-season-icon');
+            if (sideIcon) sideIcon.textContent = season.icon;
+            const sideDay = document.getElementById('side-day');
+            if (sideDay) sideDay.textContent = 'Day ' + day;
+            const sideSeason = document.getElementById('side-season');
+            if (sideSeason) sideSeason.textContent = season.name + ' · Year ' + year;
+
+            const kit = relevantKit(day);
+            const progress = getChecklistProgress(kit.id);
+            const kitPct = progress.total ? Math.round((progress.done / progress.total) * 100) : 0;
+            document.getElementById('desk-kit').innerHTML = '<h3>Prep that matters</h3>' +
+                '<div class="mini-row"><span>' + kit.label + '</span><strong>' + progress.done + '/' + progress.total + '</strong></div>' +
+                '<div class="kit-bar"><span style="--w:' + kitPct + '%"></span></div>' +
+                '<p class="meter-label">' + (kitPct >= 80 ? 'You are in good shape.' : 'Finish this before the season turns on you.') + '</p>' +
+                '<button class="text-btn" type="button" onclick="jumpToChecklist(\'' + kit.id + '\')">Open checklist</button>';
+
+            const events = getUpcomingEvents(day).slice(0, 4);
+            document.getElementById('desk-threats').innerHTML = '<h3>Coming up</h3><div class="mini-list">' +
+                (events.length ? events.map(ev => '<div class="mini-row"><span>' + ev.name + '</span><strong>' + ev.daysUntil + 'd</strong></div>').join('') : '<div class="mini-row">No threats in the next 20 days.</div>') +
+                '</div>';
+
+            const tasks = getTasksForDay(day);
+            document.getElementById('desk-tasks').innerHTML = '<h3>Do this next</h3><div class="mini-list">' +
+                tasks.map(t => '<div class="mini-row"><span>' + t.text + '</span><strong>' + t.priority + '</strong></div>').join('') +
+                '</div>';
+
+            const favs = favoriteRecipes.map(name => RECIPES.find(r => r.name === name)).filter(Boolean).slice(0, 6);
+            document.getElementById('desk-favs').innerHTML = '<h3>Saved recipes</h3>' +
+                (favs.length ? '<div class="cook-row">' + favs.map(r => '<button class="cook-chip" type="button" data-cook="' + escAttr(r.name) + '">' + (r.icon || '🍽️') + ' ' + r.name + '</button>').join('') + '</div>' : '<p class="welcome-text">Star a recipe in the crock pot tab and it stays on this desk.</p>');
+
+            const cook = document.getElementById('desk-cook');
+            if (cook && !cook.dataset.ready) {
+                cook.innerHTML = ['Meatballs', 'Pierogi', 'Meaty Stew', 'Bacon and Eggs', 'Bunny Stew', 'Taffy'].map(name => {
+                    const recipe = RECIPES.find(r => r.name === name);
+                    return '<button class="cook-chip" type="button" data-cook="' + escAttr(name) + '">' + (recipe ? recipe.icon + ' ' : '') + name + '</button>';
+                }).join('');
+                cook.dataset.ready = '1';
+            }
+
+            const tools = document.getElementById('desk-tools');
+            if (tools && !tools.dataset.ready) {
+                const entries = [
+                    ['crockpot', '🍲', 'Crock Pot', 'Simulate a meal'],
+                    ['progression', '🗺️', 'Progression', 'What to do this phase'],
+                    ['bosses', '👁️', 'Bosses', 'Health, loot, kiting'],
+                    ['characters', '🧍', 'Characters', 'Perks and parties'],
+                    ['crafting', '🔨', 'Crafting', 'Stations and costs'],
+                    ['daytracker', '📅', 'Day Tracker', 'Season lengths'],
+                    ['checklists', '✅', 'Checklists', 'Winter, bosses, base'],
+                    ['gardening', '🌱', 'Gardening', 'Giants and nutrients']
+                ];
+                tools.innerHTML = entries.map(entry => '<button class="tool-card" type="button" onclick="switchTab(\'' + entry[0] + '\')"><strong>' + entry[1] + ' ' + entry[2] + '</strong><span>' + entry[3] + '</span></button>').join('');
+                tools.dataset.ready = '1';
+            }
+        }
+
+        function openGarden(panel, query) {
+            switchTab('gardening');
+            const tab = document.querySelector('.garden-tab[data-gardentab="' + panel + '"]');
+            if (tab) tab.click();
+            if (query) {
+                const input = document.getElementById('garden-search');
+                if (input) {
+                    input.value = query;
+                    filterGardenPlants(query);
+                }
+            }
+        }
+
+        let searchIndex = [];
+        let paletteMatches = [];
+        let paletteIndex = 0;
+
+        function buildSearchIndex() {
+            searchIndex = [
+                { kind: 'Section', title: 'Camp', hint: 'Today, threats, and shortcuts', run: () => switchTab('welcome') },
+                { kind: 'Section', title: 'Crock Pot', hint: 'Recipes and the cooking simulator', run: () => switchTab('crockpot') },
+                { kind: 'Section', title: 'Progression', hint: 'Phase by phase survival plan', run: () => switchTab('progression') },
+                { kind: 'Section', title: 'Bosses', hint: 'Seasonal, cave, and raid fights', run: () => switchTab('bosses') },
+                { kind: 'Section', title: 'Characters', hint: 'Perks, stats, and party comps', run: () => switchTab('characters') },
+                { kind: 'Section', title: 'Crafting', hint: 'Structures, tools, and magic', run: () => switchTab('crafting') },
+                { kind: 'Section', title: 'Day Tracker', hint: 'Season length and warnings', run: () => switchTab('daytracker') },
+                { kind: 'Section', title: 'Checklists', hint: 'Winter, bosses, and base kits', run: () => switchTab('checklists') },
+                { kind: 'Section', title: 'Gardening', hint: 'Nutrients, seasons, giant crops', run: () => switchTab('gardening') }
+            ];
+            RECIPES.forEach(recipe => searchIndex.push({
+                kind: 'Recipe', title: recipe.name, hint: recipe.ingredients,
+                run: () => { switchTab('crockpot'); showRecipeModal(recipe.name); }
+            }));
+            BOSSES.forEach(boss => searchIndex.push({
+                kind: 'Boss', title: boss.name, hint: (boss.season || boss.type) + ' · ' + boss.loot.join(', '),
+                run: () => {
+                    bossQuery = boss.name;
+                    const input = document.getElementById('boss-search');
+                    if (input) input.value = boss.name;
+                    document.querySelectorAll('.boss-filter').forEach(btn => btn.classList.toggle('active', btn.dataset.type === 'all'));
+                    renderBosses('all');
+                    switchTab('bosses');
+                }
+            }));
+            CHARACTERS.forEach(character => searchIndex.push({
+                kind: 'Character', title: character.name, hint: character.role + ' · ' + character.perk,
+                run: () => { switchTab('characters'); showCharacterModal(character.name); }
+            }));
+            CRAFTING.forEach(item => searchIndex.push({
+                kind: 'Craft', title: item.name, hint: item.recipe,
+                run: () => {
+                    switchTab('crafting');
+                    document.querySelectorAll('.craft-filter').forEach(btn => btn.classList.toggle('active', btn.dataset.type === 'all'));
+                    renderCrafting('all');
+                    const card = document.querySelector('[data-craft="' + CSS.escape(item.name) + '"]');
+                    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }));
+            PLANTS.forEach(plant => searchIndex.push({
+                kind: 'Plant', title: plant.name, hint: plant.seasons.join(', ') + ' · ' + plant.nutrients,
+                run: () => openGarden('plants', plant.name)
+            }));
+        }
+
+        function renderPalette(query) {
+            const q = query.trim().toLowerCase();
+            paletteMatches = searchIndex.filter(item => {
+                if (!q) return item.kind === 'Section';
+                return (item.title + ' ' + item.hint + ' ' + item.kind).toLowerCase().includes(q);
+            }).slice(0, 12);
+            paletteIndex = 0;
+            const list = document.getElementById('palette-list');
+            if (!paletteMatches.length) {
+                list.innerHTML = '<div class="palette-empty">No matches. Try meatballs, deerclops, or wickerbottom.</div>';
+                return;
+            }
+            list.innerHTML = paletteMatches.map((item, i) =>
+                '<button class="palette-item' + (i === 0 ? ' active' : '') + '" type="button" data-idx="' + i + '" role="option">' +
+                '<span class="kind">' + item.kind + '</span><strong>' + escAttr(item.title) + '</strong><small>' + escAttr(item.hint) + '</small></button>'
+            ).join('');
+        }
+
+        function openPalette() {
+            const palette = document.getElementById('palette');
+            palette.hidden = false;
+            const input = document.getElementById('palette-input');
+            input.value = '';
+            renderPalette('');
+            setTimeout(() => input.focus(), 0);
+        }
+
+        function closePalette() {
+            const palette = document.getElementById('palette');
+            if (palette) palette.hidden = true;
+        }
+
+        function movePalette(delta) {
+            if (!paletteMatches.length) return;
+            paletteIndex = (paletteIndex + delta + paletteMatches.length) % paletteMatches.length;
+            document.querySelectorAll('.palette-item').forEach((el, i) => el.classList.toggle('active', i === paletteIndex));
+            const active = document.querySelector('.palette-item.active');
+            if (active) active.scrollIntoView({ block: 'nearest' });
+        }
+
+        function activatePalette() {
+            const item = paletteMatches[paletteIndex];
+            if (item) item.run();
+        }
+
+        document.getElementById('palette').addEventListener('click', (e) => {
+            if (e.target.id === 'palette') closePalette();
+        });
+        document.getElementById('palette-input').addEventListener('input', (e) => renderPalette(e.target.value));
+        document.getElementById('palette-input').addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowDown') { e.preventDefault(); movePalette(1); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); movePalette(-1); }
+            else if (e.key === 'Enter') { e.preventDefault(); activatePalette(); }
+        });
+        document.getElementById('palette-list').addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-idx]');
+            if (!btn) return;
+            paletteIndex = Number(btn.dataset.idx);
+            activatePalette();
+        });
+        document.getElementById('welcome').addEventListener('click', (e) => {
+            const cook = e.target.closest('[data-cook]');
+            if (cook) cookLoadout(cook.dataset.cook);
+        });
+        document.getElementById('modal-body').addEventListener('click', (e) => {
+            const cook = e.target.closest('[data-cook]');
+            if (cook) cookLoadout(cook.dataset.cook);
+        });
+
+        buildSearchIndex();
+        updateDayTracker();
+
+        (function bootNavigation() {
+            const fromHash = (location.hash || '').replace('#', '');
+            let saved = '';
+            try { saved = localStorage.getItem('dst-tab') || ''; } catch (e) {}
+            const initial = TABS.includes(fromHash) ? fromHash : (TABS.includes(saved) ? saved : 'welcome');
+            switchTab(initial);
+            window.addEventListener('hashchange', () => {
+                const id = (location.hash || '').replace('#', '');
+                if (TABS.includes(id)) switchTab(id, { fromHash: true });
+            });
+        })();
     </script>
 
 </body>
